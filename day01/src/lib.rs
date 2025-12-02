@@ -68,6 +68,52 @@ pub fn solve_part1(input: &str) -> u32 {
     count_zeros(&rotations)
 }
 
+/// Optimized single-pass solution - no allocations
+pub fn solve_part1_fast(input: &str) -> u32 {
+    let bytes = input.as_bytes();
+    let mut position: i32 = 50;
+    let mut zero_count: u32 = 0;
+    let mut i = 0;
+    let len = bytes.len();
+
+    while i < len {
+        // Skip whitespace/newlines
+        while i < len && (bytes[i] == b'\n' || bytes[i] == b'\r' || bytes[i] == b' ') {
+            i += 1;
+        }
+        if i >= len {
+            break;
+        }
+
+        // Parse direction
+        let is_left = bytes[i] == b'L';
+        i += 1;
+
+        // Parse number directly from bytes
+        let mut distance: i32 = 0;
+        while i < len && bytes[i].is_ascii_digit() {
+            distance = distance * 10 + (bytes[i] - b'0') as i32;
+            i += 1;
+        }
+
+        // Apply rotation
+        if is_left {
+            position -= distance;
+        } else {
+            position += distance;
+        }
+
+        // Fast modulo for position in [0, 100)
+        position = position.rem_euclid(100);
+
+        if position == 0 {
+            zero_count += 1;
+        }
+    }
+
+    zero_count
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -171,5 +217,20 @@ L82
         // Going right from 99 wraps to 0
         let input = "R49\nR1\n"; // 50 + 49 = 99, then 99 + 1 = 0
         assert_eq!(solve_part1(input), 1);
+    }
+
+    #[test]
+    fn test_fast_version_matches_original() {
+        assert_eq!(solve_part1_fast(EXAMPLE_INPUT), solve_part1(EXAMPLE_INPUT));
+        assert_eq!(solve_part1_fast(EXAMPLE_INPUT), 3);
+    }
+
+    #[test]
+    fn test_fast_version_edge_cases() {
+        let input = "R49\nR1\n";
+        assert_eq!(solve_part1_fast(input), 1);
+
+        let input2 = "L50\n"; // 50 - 50 = 0
+        assert_eq!(solve_part1_fast(input2), 1);
     }
 }

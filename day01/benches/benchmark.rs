@@ -1,5 +1,5 @@
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use day01::{parse_input, count_zeros, solve_part1};
+use day01::{parse_input, count_zeros, solve_part1, solve_part1_fast};
 
 fn bench_parse(c: &mut Criterion) {
     let input = include_str!("../input.txt");
@@ -23,5 +23,12 @@ fn bench_full(c: &mut Criterion) {
     });
 }
 
-criterion_group!(benches, bench_parse, bench_solve, bench_full);
+fn bench_fast(c: &mut Criterion) {
+    let input = include_str!("../input.txt");
+    c.bench_function("day01_fast", |b| {
+        b.iter(|| solve_part1_fast(black_box(input)))
+    });
+}
+
+criterion_group!(benches, bench_parse, bench_solve, bench_full, bench_fast);
 criterion_main!(benches);
